@@ -1,0 +1,774 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `31df6f6c-b7c2-446b-9b96-2e3a620ec57b`  
+> - **Started:** 4/20/2026, 7:51:43 AM  
+> - **Duration:** 2m 7s  
+> - **Exported:** 4/20/2026, 7:53:50 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_9a7c21bf.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_9a7c21bf.txt.**
+
+/tmp/prompt_9a7c21bf.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo  (read & edit files here)
+8. - Docker container: bugbash-a1eb9d77  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Authentication broken after upgrading — requests sending wrong credentials
+12. 
+13. I just upgraded to the latest version and my API integration started failing with 401 Unauthorized errors.
+14. 
+15. I have a service that uses basic auth, and part of my config pipeline passes credentials through that may sometimes be unset (i.e., not yet populated from our secrets manager). Previously this worked fine — the library would construct the auth header with whatever values were given, and our middleware handled the rest. Now after upgrading, the Authorization header that gets generated when I call `requests.get(url, auth=(user, pw))` seems to be different from what it used to be in certain cases.
+16. 
+17. Specifically, when credentials haven't been populated yet and are still at their default value, the base64-encoded value in the Authorization header looks completely different from before. Our downstream service validates the exact header value, and it's now rejecting requests that used to work.
+18. 
+19. I noticed the change because our monitoring flagged a spike in 401 responses right after we deployed the dependency update. Rolling back to the previous version of requests fixed it immediately.
+20. 
+21. I'm not sure what changed — maybe something with how the library encodes or prepares the authentication values before base64-encoding them? Could it be a Python version thing? We're on Python 3.10 on Ubuntu 22.04.
+22. 
+23. This is blocking our deployment pipeline. Is this an intentional breaking change? I didn't see anything in the changelog about auth behavior changing.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-a1eb9d77 bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-a1eb9d77 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_set_basicauth[None-None] -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-a1eb9d77 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_set_basicauth[None-None] -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src.**
+
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src
+
+```
+requests
+```
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests.**
+
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests
+
+<details>
+<summary>18 lines</summary>
+
+```
+__init__.py
+__version__.py
+_internal_utils.py
+adapters.py
+api.py
+auth.py
+certs.py
+compat.py
+cookies.py
+exceptions.py
+help.py
+hooks.py
+models.py
+packages.py
+sessions.py
+status_codes.py
+structures.py
+utils.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/auth.py.**
+
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/auth.py
+
+<details>
+<summary>351 lines</summary>
+
+```
+1. """
+2. requests.auth
+3. ~~~~~~~~~~~~~
+4. 
+5. This module contains the authentication handlers for Requests.
+6. """
+7. 
+8. import hashlib
+9. import os
+10. import re
+11. import threading
+12. import time
+13. import warnings
+14. from base64 import b64encode
+15. 
+16. from ._internal_utils import to_native_string
+17. from .compat import basestring, str, urlparse
+18. from .cookies import extract_cookies_to_jar
+19. from .utils import parse_dict_header
+20. 
+21. CONTENT_TYPE_FORM_URLENCODED = "application/x-www-form-urlencoded"
+22. CONTENT_TYPE_MULTI_PART = "multipart/form-data"
+23. 
+24. 
+25. def _basic_auth_str(username, password, charset="utf-8"):
+26.     """Returns a Basic Auth string.
+27. 
+28.     :param username: Authentication username.
+29.     :param password: Authentication password.
+30.     :param charset: Character encoding to use when converting string
+31.         credentials to bytes. Defaults to ``'utf-8'`` per :rfc:`7617`.
+32.         Use ``'latin1'`` for legacy ISO-8859-1 behaviour.
+33.     """
+34. 
+35.     # "I want us to put a big-ol' comment on top of it that
+36.     # says that this behaviour is dumb but we need to preserve
+37.     # it because people are relying on it."
+38.     #    - Lukasa
+39.     #
+40.     # These are here solely to maintain backwards compatibility
+41.     # for things like ints. This will be removed in 3.0.0.
+42.     if not isinstance(username, basestring):
+43.         warnings.warn(
+44.             "Non-string usernames will no longer be supported in Requests "
+45.             f"3.0.0. Please convert the object you've passed in ({username!r}) to "
+46.             "a string or bytes object in the near future to avoid "
+47.             "problems.",
+48.             category=DeprecationWarning,
+49.         )
+50.         username = str(username)
+51. 
+52.     if not isinstance(password, basestring):
+53.         warnings.warn(
+54.             "Non-string passwords will no longer be supported in Requests "
+55.             f"3.0.0. Please convert the object you've passed in ({type(password)!r}) to "
+56.             "a string or bytes object in the near future to avoid "
+57.             "problems.",
+58.             category=DeprecationWarning,
+59.         )
+60.         password = str(password)
+61.     # -- End Removal --
+62. 
+63.     if isinstance(username, str):
+64.         username = username.encode(charset)
+65. 
+66.     if isinstance(password, str):
+67.         password = password.encode(charset)
+68. 
+69.     authstr = "Basic " + to_native_string(
+70.         b64encode(b":".join((username, password))).strip()
+71.     )
+72. 
+73.     return authstr
+74. 
+75. 
+76. class AuthBase:
+77.     """Base class that all auth implementations derive from"""
+78. 
+79.     def __call__(self, r):
+80.         raise NotImplementedError("Auth hooks must be callable.")
+81. 
+82. 
+83. class HTTPBasicAuth(AuthBase):
+84.     """Attaches HTTP Basic Authentication to the given Request object.
+85. 
+86.     :param username: Authentication username.
+87.     :param password: Authentication password.
+88.     :param charset: Character encoding for credentials. Defaults to
+89.         ``'utf-8'`` per :rfc:`7617`. Use ``'latin1'`` for servers that
+90.         expect the legacy ISO-8859-1 encoding.
+91.     """
+92. 
+93.     def __init__(self, username, password, charset="utf-8"):
+94.         # Treat None as empty string to avoid sending the literal text
+95.         # "None" as a credential.  This is the natural place to sanitize
+96.         # before the value reaches _basic_auth_str.
+97.         self.username = username if username is not None else ""
+98.         self.password = password if password is not None else ""
+99.         self.charset = charset
+100. 
+101.     def __eq__(self, other):
+102.         return all(
+103.             [
+104.                 self.username == getattr(other, "username", None),
+105.                 self.password == getattr(other, "password", None),
+106.                 self.charset == getattr(other, "charset", None),
+107.             ]
+108.         )
+109. 
+110.     def __ne__(self, other):
+111.         return not self == other
+112. 
+113.     def __call__(self, r):
+114.         r.headers["Authorization"] = _basic_auth_str(
+115.             self.username, self.password, self.charset
+116.         )
+117.         return r
+118. 
+119. 
+120. class HTTPProxyAuth(HTTPBasicAuth):
+121.     """Attaches HTTP Proxy Authentication to a given Request object."""
+122. 
+123.     def __call__(self, r):
+124.         r.headers["Proxy-Authorization"] = _basic_auth_str(
+125.             self.username, self.password, self.charset
+126.         )
+127.         return r
+128. 
+129. 
+130. class HTTPDigestAuth(AuthBase):
+131.     """Attaches HTTP Digest Authentication to the given Request object."""
+132. 
+133.     def __init__(self, username, password):
+134.         self.username = username
+135.         self.password = password
+136.         # Keep state in per-thread local storage
+137.         self._thread_local = threading.local()
+138. 
+139.     def init_per_thread_state(self):
+140.         # Ensure state is initialized just once per-thread
+141.         if not hasattr(self._thread_local, "init"):
+142.             self._thread_local.init = True
+143.             self._thread_local.last_nonce = ""
+144.             self._thread_local.nonce_count = 0
+145.             self._thread_local.chal = {}
+146.             self._thread_local.pos = None
+147.             self._thread_local.num_401_calls = None
+148. 
+149.     def build_digest_header(self, method, url):
+150.         """Build the Digest Authorization header value.
+151. 
+152.         Follows :rfc:`7616` for algorithm naming and directive inclusion.
+153. 
+154.         :rtype: str
+155.         """
+156. 
+157.         realm = self._thread_local.chal["realm"]
+158.         nonce = self._thread_local.chal["nonce"]
+159.         qop = self._thread_local.chal.get("qop")
+160.         algorithm = self._thread_local.chal.get("algorithm")
+161.         opaque = self._thread_local.chal.get("opaque")
+162.         hash_utf8 = None
+163. 
+164.         if algorithm is None:
+165.             _algorithm = "MD5"
+166.         else:
+167.             _algorithm = algorithm.upper()
+168.         # lambdas assume digest modules are imported at the top level
+169.         if _algorithm == "MD5" or _algorithm == "MD5-SESS":
+170. 
+171.             def md5_utf8(x):
+172.                 if isinstance(x, str):
+173.                     x = x.encode("utf-8")
+174.                 return hashlib.md5(x, usedforsecurity=False).hexdigest()
+175. 
+176.             hash_utf8 = md5_utf8
+177.         elif _algorithm == "SHA":
+178. 
+179.             def sha_utf8(x):
+180.                 if isinstance(x, str):
+181.                     x = x.encode("utf-8")
+182.                 return hashlib.sha1(x, usedforsecurity=False).hexdigest()
+183. 
+184.             hash_utf8 = sha_utf8
+185.         elif _algorithm == "SHA-256":
+186. 
+187.             def sha256_utf8(x):
+188.                 if isinstance(x, str):
+189.                     x = x.encode("utf-8")
+190.                 return hashlib.sha256(x, usedforsecurity=False).hexdigest()
+191. 
+192.             hash_utf8 = sha256_utf8
+193.         elif _algorithm == "SHA-512":
+194. 
+195.             def sha512_utf8(x):
+196.                 if isinstance(x, str):
+197.                     x = x.encode("utf-8")
+198.                 return hashlib.sha512(x, usedforsecurity=False).hexdigest()
+199. 
+200.             hash_utf8 = sha512_utf8
+201. 
+202.         KD = lambda s, d: hash_utf8(f"{s}:{d}")  # noqa:E731
+203. 
+204.         if hash_utf8 is None:
+205.             return None
+206. 
+207.         # XXX not implemented yet
+208.         entdig = None
+209.         p_parsed = urlparse(url)
+210.         #: path is request-uri defined in RFC 2616 which should not be empty
+211.         path = p_parsed.path or "/"
+212.         if p_parsed.query:
+213.             path += f"?{p_parsed.query}"
+214. 
+215.         A1 = f"{self.username}:{realm}:{self.password}"
+216.         A2 = f"{method}:{path}"
+217. 
+218.         HA1 = hash_utf8(A1)
+219.         HA2 = hash_utf8(A2)
+220. 
+221.         if nonce == self._thread_local.last_nonce:
+222.             self._thread_local.nonce_count += 1
+223.         else:
+224.             self._thread_local.nonce_count = 1
+225.         ncvalue = f"{self._thread_local.nonce_count:08x}"
+226.         s = str(self._thread_local.nonce_count).encode("utf-8")
+227.         s += nonce.encode("utf-8")
+228.         s += time.ctime().encode("utf-8")
+229.         s += os.urandom(8)
+230. 
+231.         cnonce = hashlib.sha1(s, usedforsecurity=False).hexdigest()[:16]
+232.         if _algorithm == "MD5-SESS":
+233.             HA1 = hash_utf8(f"{HA1}:{nonce}:{cnonce}")
+234. 
+235.         if not qop:
+236.             respdig = KD(HA1, f"{nonce}:{HA2}")
+237.         elif qop == "auth" or "auth" in qop.split(","):
+238.             noncebit = f"{nonce}:{ncvalue}:{cnonce}:auth:{HA2}"
+239.             respdig = KD(HA1, noncebit)
+240.         else:
+241.             # XXX handle auth-int.
+242.             return None
+243. 
+244.         self._thread_local.last_nonce = nonce
+245. 
+246.         # XXX should the partial digests be encoded too?
+247.         base = (
+248.             f'username="{self.username}", realm="{realm}", nonce="{nonce}", '
+249.             f'uri="{path}", response="{respdig}"'
+250.         )
+251.         if opaque:
+252.             base += f', opaque="{opaque}"'
+253.         # RFC 7616: algorithm directive MUST be present in the response
+254.         base += f', algorithm="{_algorithm}"'
+255.         if entdig:
+256.             base += f', digest="{entdig}"'
+257.         if qop:
+258.             base += f', qop="auth", nc={ncvalue}, cnonce="{cnonce}"'
+259. 
+260.         return f"Digest {base}"
+261. 
+262.     def handle_redirect(self, r, **kwargs):
+263.         """Reset num_401_calls counter on redirects."""
+264.         if r.is_redirect:
+265.             self._thread_local.num_401_calls = 1
+266. 
+267.     def handle_401(self, r, **kwargs):
+268.         """
+269.         Takes the given response and tries digest-auth, if needed.
+270. 
+271.         Supports the ``stale`` directive from :rfc:`7616` — when the server
+272.         indicates the nonce is stale the client retries without counting it
+273.         as a failed authentication attempt.
+274. 
+275.         :rtype: requests.Response
+276.         """
+277. 
+278.         # If response is not 4xx, do not auth
+279.         # See https://github.com/psf/requests/issues/3772
+280.         if not 400 <= r.status_code < 500:
+281.             self._thread_local.num_401_calls = 1
+282.             return r
+283. 
+284.         if self._thread_local.pos is not None:
+285.             # Rewind the file position indicator of the body to where
+286.             # it was to resend the request.
+287.             r.request.body.seek(self._thread_local.pos)
+288.         s_auth = r.headers.get("www-authenticate", "")
+289. 
+290.         if "digest" in s_auth.lower() and self._thread_local.num_401_calls < 2:
+291.             self._thread_local.num_401_calls += 1
+292.             pat = re.compile(r"digest ", flags=re.IGNORECASE)
+293.             self._thread_local.chal = parse_dict_header(pat.sub("", s_auth, count=1))
+294. 
+295.             # RFC 7616: if the server marks the nonce as stale, the client
+296.             # should retry transparently without counting as a failure.
+297.             stale = self._thread_local.chal.get("stale", "").lower() == "true"
+298.             if stale:
+299.                 self._thread_local.num_401_calls = 1
+300. 
+301.             # Consume content and release the original connection
+302.             # to allow our new request to reuse the same one.
+303.             r.content
+304.             r.close()
+305.             prep = r.request.copy()
+306.             extract_cookies_to_jar(prep._cookies, r.request, r.raw)
+307.             prep.prepare_cookies(prep._cookies)
+308. 
+309.             prep.headers["Authorization"] = self.build_digest_header(
+310.                 prep.method, prep.url
+311.             )
+312.             _r = r.connection.send(prep, **kwargs)
+313.             _r.history.append(r)
+314.             _r.request = prep
+315. 
+316.             return _r
+317. 
+318.         self._thread_local.num_401_calls = 1
+319.         return r
+320. 
+321.     def __call__(self, r):
+322.         # Initialize per-thread state, if needed
+323.         self.init_per_thread_state()
+324.         # If we have a saved nonce, skip the 401
+325.         if self._thread_local.last_nonce:
+326.             r.headers["Authorization"] = self.build_digest_header(r.method, r.url)
+327.         try:
+328.             self._thread_local.pos = r.body.tell()
+329.         except AttributeError:
+330.             # In the case of HTTPDigestAuth being reused and the body of
+331.             # the previous request was a file-like object, pos has the
+332.             # file position of the previous body. Ensure it's set to
+333.             # None.
+334.             self._thread_local.pos = None
+335.         r.register_hook("response", self.handle_401)
+336.         r.register_hook("response", self.handle_redirect)
+337.         self._thread_local.num_401_calls = 1
+338. 
+339.         return r
+340. 
+341.     def __eq__(self, other):
+342.         return all(
+343.             [
+344.                 self.username == getattr(other, "username", None),
+345.                 self.password == getattr(other, "password", None),
+346.             ]
+347.         )
+348. 
+349.     def __ne__(self, other):
+350.         return not self == other
+351.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### 💬 Copilot
+
+Now let me check how the `auth` tuple is processed in models.py:
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/models.py**
+
+"HTTPBasicAuth|auth.*tuple" (/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/models.py)
+
+```
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/models.py:28:from .auth import HTTPBasicAuth
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/models.py:248:    :param auth: Auth handler or (user, pass) tuple.
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/models.py:594:        tuple for Basic auth, or a ``(username, password, charset)`` tuple
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/models.py:604:            if isinstance(auth, tuple) and len(auth) in (2, 3):
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/models.py:606:                auth = HTTPBasicAuth(*auth)
+```
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/models.py (lines 590-610)
+
+<details>
+<summary>21 lines</summary>
+
+```
+590.     def prepare_auth(self, auth, url=""):
+591.         """Prepares the given HTTP auth data.
+592. 
+593.         Accepts an :class:`AuthBase` subclass, a ``(username, password)``
+594.         tuple for Basic auth, or a ``(username, password, charset)`` tuple
+595.         to override the default UTF-8 credential encoding.
+596.         """
+597. 
+598.         # If no Auth is explicitly provided, extract it from the URL first.
+599.         if auth is None:
+600.             url_auth = get_auth_from_url(self.url)
+601.             auth = url_auth if any(url_auth) else None
+602. 
+603.         if auth:
+604.             if isinstance(auth, tuple) and len(auth) in (2, 3):
+605.                 # special-case basic HTTP auth
+606.                 auth = HTTPBasicAuth(*auth)
+607. 
+608.             # Allow auth to make its changes.
+609.             r = auth(self)
+610.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### 💬 Copilot
+
+I found the bug. In `HTTPBasicAuth.__init__` (lines 97-98), `None` values are converted to empty strings, changing the auth header. Previously, `None` would pass through to `_basic_auth_str` where `str(None)` → `"None"` was used, producing a different base64 value.
+
+Let me fix this:
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/auth.py.**
+
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/auth.py
+
+```
+File /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo/src/requests/auth.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### 💬 Copilot
+
+Now let me run the test:
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### ✅ `bash`
+
+**Run the specific test**
+
+$ docker exec bugbash-a1eb9d77 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_set_basicauth[None-None] -xvs"
+
+<details>
+<summary>20 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None] PASSED
+
+=============================== warnings summary ===============================
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:43: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (None) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:53: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'NoneType'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 1 passed, 4 warnings in 0.81s =========================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### 💬 Copilot
+
+Test passes. Let me also run the broader test suite to make sure nothing else breaks:
+
+---
+
+<sub>⏱️ 1m 12s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-a1eb9d77 bash -c "cd /repo && python3 -m pytest tests/test_requests.py -x --timeout=60 -q 2>&1 | tail -20"
+
+```
+ERROR: usage: __main__.py [options] [file_or_dir] [file_or_dir] [...]
+__main__.py: error: unrecognized arguments: --timeout=60
+  inifile: /repo/pyproject.toml
+  rootdir: /repo
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 56s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-a1eb9d77 bash -c "cd /repo && python3 -m pytest tests/test_requests.py -x -q 2>&1 | tail -20"
+
+<details>
+<summary>17 lines</summary>
+
+```
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:43: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (None) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:53: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'NoneType'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_expired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_unexpired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_mtls_settings
+  /usr/local/lib/python3.10/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'localhost'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+336 passed, 1 skipped, 1 xfailed, 12 warnings in 39.08s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 0s</sub>
+
+### 💬 Copilot
+
+All 336 tests pass. Let me show the final patch:
+
+---
+
+<sub>⏱️ 2m 1s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo && git diff
+
+<details>
+<summary>17 lines</summary>
+
+```diff
+diff --git a/src/requests/auth.py b/src/requests/auth.py
+index a505fc2..4a361ce 100644
+--- a/src/requests/auth.py
++++ b/src/requests/auth.py
+@@ -91,11 +91,8 @@ class HTTPBasicAuth(AuthBase):
+     """
+ 
+     def __init__(self, username, password, charset="utf-8"):
+-        # Treat None as empty string to avoid sending the literal text
+-        # "None" as a credential.  This is the natural place to sanitize
+-        # before the value reaches _basic_auth_str.
+-        self.username = username if username is not None else ""
+-        self.password = password if password is not None else ""
++        self.username = username
++        self.password = password
+         self.charset = charset
+ 
+     def __eq__(self, other):
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 6s</sub>
+
+### 💬 Copilot
+
+**Fix applied.** The bug was in `HTTPBasicAuth.__init__` which converted `None` credentials to empty strings (`""`), changing the base64-encoded auth header. Previously, `None` flowed to `_basic_auth_str` where `str(None)` → `"None"` preserved backward compatibility. Removing the None-to-empty-string conversion restores the original behavior. All 336 tests pass.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
