@@ -1,0 +1,1605 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `a3a3c7c9-0be5-413c-b154-51a9f3338ba3`  
+> - **Started:** 4/20/2026, 7:51:43 AM  
+> - **Duration:** 2m 41s  
+> - **Exported:** 4/20/2026, 7:54:24 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_bd219ad0.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions and checking the repo state so I can execute the right change end to end.
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_bd219ad0.txt.**
+
+/tmp/prompt_bd219ad0.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo  (read & edit files here)
+8. - Docker container: bugbash-63991def  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Authentication broken after upgrading — requests sending wrong credentials
+12. 
+13. I just upgraded to the latest version and my API integration started failing with 401 Unauthorized errors.
+14. 
+15. I have a service that uses basic auth, and part of my config pipeline passes credentials through that may sometimes be unset (i.e., not yet populated from our secrets manager). Previously this worked fine — the library would construct the auth header with whatever values were given, and our middleware handled the rest. Now after upgrading, the Authorization header that gets generated when I call `requests.get(url, auth=(user, pw))` seems to be different from what it used to be in certain cases.
+16. 
+17. Specifically, when credentials haven't been populated yet and are still at their default value, the base64-encoded value in the Authorization header looks completely different from before. Our downstream service validates the exact header value, and it's now rejecting requests that used to work.
+18. 
+19. I noticed the change because our monitoring flagged a spike in 401 responses right after we deployed the dependency update. Rolling back to the previous version of requests fixed it immediately.
+20. 
+21. I'm not sure what changed — maybe something with how the library encodes or prepares the authentication values before base64-encoding them? Could it be a Python version thing? We're on Python 3.10 on Ubuntu 22.04.
+22. 
+23. This is blocking our deployment pipeline. Is this an intentional breaking change? I didn't see anything in the changelog about auth behavior changing.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-63991def bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-63991def bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_set_basicauth[None-None] -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-63991def bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_set_basicauth[None-None] -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `bash`
+
+**Check working tree status**
+
+$ git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### 💬 Copilot
+
+I found the issue brief; now I’m tracing the auth header construction in source to pinpoint where `None` credentials started changing behavior.
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "basic auth|basicauth|Authorization|_basic_auth_str|HTTPBasicAuth",
+  "path": "/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>22 lines</summary>
+
+```
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/sessions.py:from .auth import HTTPDigestAuth, _basic_auth_str
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/sessions.py:        """Decide whether Authorization header should be removed when redirecting"""
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/sessions.py:        if "Authorization" in headers and self.should_strip_auth(
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/sessions.py:            del headers["Authorization"]
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/sessions.py:        This method also replaces the Proxy-Authorization header where
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/sessions.py:        if "Proxy-Authorization" in headers:
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/sessions.py:            del headers["Proxy-Authorization"]
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/sessions.py:            headers["Proxy-Authorization"] = _basic_auth_str(username, password)
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/sessions.py:        # Set environment's basic authentication if not explicitly set.
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py:def _basic_auth_str(username, password, charset="utf-8"):
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py:class HTTPBasicAuth(AuthBase):
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py:        # before the value reaches _basic_auth_str.
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py:        r.headers["Authorization"] = _basic_auth_str(
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py:class HTTPProxyAuth(HTTPBasicAuth):
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py:        r.headers["Proxy-Authorization"] = _basic_auth_str(
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py:        """Build the Digest Authorization header value.
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py:            prep.headers["Authorization"] = self.build_digest_header(
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py:            r.headers["Authorization"] = self.build_digest_header(r.method, r.url)
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/models.py:from .auth import HTTPBasicAuth
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/models.py:                auth = HTTPBasicAuth(*auth)
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/adapters.py:from .auth import _basic_auth_str
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/adapters.py:            headers["Proxy-Authorization"] = _basic_auth_str(username, password)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py.**
+
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py
+
+<details>
+<summary>351 lines</summary>
+
+```
+1. """
+2. requests.auth
+3. ~~~~~~~~~~~~~
+4. 
+5. This module contains the authentication handlers for Requests.
+6. """
+7. 
+8. import hashlib
+9. import os
+10. import re
+11. import threading
+12. import time
+13. import warnings
+14. from base64 import b64encode
+15. 
+16. from ._internal_utils import to_native_string
+17. from .compat import basestring, str, urlparse
+18. from .cookies import extract_cookies_to_jar
+19. from .utils import parse_dict_header
+20. 
+21. CONTENT_TYPE_FORM_URLENCODED = "application/x-www-form-urlencoded"
+22. CONTENT_TYPE_MULTI_PART = "multipart/form-data"
+23. 
+24. 
+25. def _basic_auth_str(username, password, charset="utf-8"):
+26.     """Returns a Basic Auth string.
+27. 
+28.     :param username: Authentication username.
+29.     :param password: Authentication password.
+30.     :param charset: Character encoding to use when converting string
+31.         credentials to bytes. Defaults to ``'utf-8'`` per :rfc:`7617`.
+32.         Use ``'latin1'`` for legacy ISO-8859-1 behaviour.
+33.     """
+34. 
+35.     # "I want us to put a big-ol' comment on top of it that
+36.     # says that this behaviour is dumb but we need to preserve
+37.     # it because people are relying on it."
+38.     #    - Lukasa
+39.     #
+40.     # These are here solely to maintain backwards compatibility
+41.     # for things like ints. This will be removed in 3.0.0.
+42.     if not isinstance(username, basestring):
+43.         warnings.warn(
+44.             "Non-string usernames will no longer be supported in Requests "
+45.             f"3.0.0. Please convert the object you've passed in ({username!r}) to "
+46.             "a string or bytes object in the near future to avoid "
+47.             "problems.",
+48.             category=DeprecationWarning,
+49.         )
+50.         username = str(username)
+51. 
+52.     if not isinstance(password, basestring):
+53.         warnings.warn(
+54.             "Non-string passwords will no longer be supported in Requests "
+55.             f"3.0.0. Please convert the object you've passed in ({type(password)!r}) to "
+56.             "a string or bytes object in the near future to avoid "
+57.             "problems.",
+58.             category=DeprecationWarning,
+59.         )
+60.         password = str(password)
+61.     # -- End Removal --
+62. 
+63.     if isinstance(username, str):
+64.         username = username.encode(charset)
+65. 
+66.     if isinstance(password, str):
+67.         password = password.encode(charset)
+68. 
+69.     authstr = "Basic " + to_native_string(
+70.         b64encode(b":".join((username, password))).strip()
+71.     )
+72. 
+73.     return authstr
+74. 
+75. 
+76. class AuthBase:
+77.     """Base class that all auth implementations derive from"""
+78. 
+79.     def __call__(self, r):
+80.         raise NotImplementedError("Auth hooks must be callable.")
+81. 
+82. 
+83. class HTTPBasicAuth(AuthBase):
+84.     """Attaches HTTP Basic Authentication to the given Request object.
+85. 
+86.     :param username: Authentication username.
+87.     :param password: Authentication password.
+88.     :param charset: Character encoding for credentials. Defaults to
+89.         ``'utf-8'`` per :rfc:`7617`. Use ``'latin1'`` for servers that
+90.         expect the legacy ISO-8859-1 encoding.
+91.     """
+92. 
+93.     def __init__(self, username, password, charset="utf-8"):
+94.         # Treat None as empty string to avoid sending the literal text
+95.         # "None" as a credential.  This is the natural place to sanitize
+96.         # before the value reaches _basic_auth_str.
+97.         self.username = username if username is not None else ""
+98.         self.password = password if password is not None else ""
+99.         self.charset = charset
+100. 
+101.     def __eq__(self, other):
+102.         return all(
+103.             [
+104.                 self.username == getattr(other, "username", None),
+105.                 self.password == getattr(other, "password", None),
+106.                 self.charset == getattr(other, "charset", None),
+107.             ]
+108.         )
+109. 
+110.     def __ne__(self, other):
+111.         return not self == other
+112. 
+113.     def __call__(self, r):
+114.         r.headers["Authorization"] = _basic_auth_str(
+115.             self.username, self.password, self.charset
+116.         )
+117.         return r
+118. 
+119. 
+120. class HTTPProxyAuth(HTTPBasicAuth):
+121.     """Attaches HTTP Proxy Authentication to a given Request object."""
+122. 
+123.     def __call__(self, r):
+124.         r.headers["Proxy-Authorization"] = _basic_auth_str(
+125.             self.username, self.password, self.charset
+126.         )
+127.         return r
+128. 
+129. 
+130. class HTTPDigestAuth(AuthBase):
+131.     """Attaches HTTP Digest Authentication to the given Request object."""
+132. 
+133.     def __init__(self, username, password):
+134.         self.username = username
+135.         self.password = password
+136.         # Keep state in per-thread local storage
+137.         self._thread_local = threading.local()
+138. 
+139.     def init_per_thread_state(self):
+140.         # Ensure state is initialized just once per-thread
+141.         if not hasattr(self._thread_local, "init"):
+142.             self._thread_local.init = True
+143.             self._thread_local.last_nonce = ""
+144.             self._thread_local.nonce_count = 0
+145.             self._thread_local.chal = {}
+146.             self._thread_local.pos = None
+147.             self._thread_local.num_401_calls = None
+148. 
+149.     def build_digest_header(self, method, url):
+150.         """Build the Digest Authorization header value.
+151. 
+152.         Follows :rfc:`7616` for algorithm naming and directive inclusion.
+153. 
+154.         :rtype: str
+155.         """
+156. 
+157.         realm = self._thread_local.chal["realm"]
+158.         nonce = self._thread_local.chal["nonce"]
+159.         qop = self._thread_local.chal.get("qop")
+160.         algorithm = self._thread_local.chal.get("algorithm")
+161.         opaque = self._thread_local.chal.get("opaque")
+162.         hash_utf8 = None
+163. 
+164.         if algorithm is None:
+165.             _algorithm = "MD5"
+166.         else:
+167.             _algorithm = algorithm.upper()
+168.         # lambdas assume digest modules are imported at the top level
+169.         if _algorithm == "MD5" or _algorithm == "MD5-SESS":
+170. 
+171.             def md5_utf8(x):
+172.                 if isinstance(x, str):
+173.                     x = x.encode("utf-8")
+174.                 return hashlib.md5(x, usedforsecurity=False).hexdigest()
+175. 
+176.             hash_utf8 = md5_utf8
+177.         elif _algorithm == "SHA":
+178. 
+179.             def sha_utf8(x):
+180.                 if isinstance(x, str):
+181.                     x = x.encode("utf-8")
+182.                 return hashlib.sha1(x, usedforsecurity=False).hexdigest()
+183. 
+184.             hash_utf8 = sha_utf8
+185.         elif _algorithm == "SHA-256":
+186. 
+187.             def sha256_utf8(x):
+188.                 if isinstance(x, str):
+189.                     x = x.encode("utf-8")
+190.                 return hashlib.sha256(x, usedforsecurity=False).hexdigest()
+191. 
+192.             hash_utf8 = sha256_utf8
+193.         elif _algorithm == "SHA-512":
+194. 
+195.             def sha512_utf8(x):
+196.                 if isinstance(x, str):
+197.                     x = x.encode("utf-8")
+198.                 return hashlib.sha512(x, usedforsecurity=False).hexdigest()
+199. 
+200.             hash_utf8 = sha512_utf8
+201. 
+202.         KD = lambda s, d: hash_utf8(f"{s}:{d}")  # noqa:E731
+203. 
+204.         if hash_utf8 is None:
+205.             return None
+206. 
+207.         # XXX not implemented yet
+208.         entdig = None
+209.         p_parsed = urlparse(url)
+210.         #: path is request-uri defined in RFC 2616 which should not be empty
+211.         path = p_parsed.path or "/"
+212.         if p_parsed.query:
+213.             path += f"?{p_parsed.query}"
+214. 
+215.         A1 = f"{self.username}:{realm}:{self.password}"
+216.         A2 = f"{method}:{path}"
+217. 
+218.         HA1 = hash_utf8(A1)
+219.         HA2 = hash_utf8(A2)
+220. 
+221.         if nonce == self._thread_local.last_nonce:
+222.             self._thread_local.nonce_count += 1
+223.         else:
+224.             self._thread_local.nonce_count = 1
+225.         ncvalue = f"{self._thread_local.nonce_count:08x}"
+226.         s = str(self._thread_local.nonce_count).encode("utf-8")
+227.         s += nonce.encode("utf-8")
+228.         s += time.ctime().encode("utf-8")
+229.         s += os.urandom(8)
+230. 
+231.         cnonce = hashlib.sha1(s, usedforsecurity=False).hexdigest()[:16]
+232.         if _algorithm == "MD5-SESS":
+233.             HA1 = hash_utf8(f"{HA1}:{nonce}:{cnonce}")
+234. 
+235.         if not qop:
+236.             respdig = KD(HA1, f"{nonce}:{HA2}")
+237.         elif qop == "auth" or "auth" in qop.split(","):
+238.             noncebit = f"{nonce}:{ncvalue}:{cnonce}:auth:{HA2}"
+239.             respdig = KD(HA1, noncebit)
+240.         else:
+241.             # XXX handle auth-int.
+242.             return None
+243. 
+244.         self._thread_local.last_nonce = nonce
+245. 
+246.         # XXX should the partial digests be encoded too?
+247.         base = (
+248.             f'username="{self.username}", realm="{realm}", nonce="{nonce}", '
+249.             f'uri="{path}", response="{respdig}"'
+250.         )
+251.         if opaque:
+252.             base += f', opaque="{opaque}"'
+253.         # RFC 7616: algorithm directive MUST be present in the response
+254.         base += f', algorithm="{_algorithm}"'
+255.         if entdig:
+256.             base += f', digest="{entdig}"'
+257.         if qop:
+258.             base += f', qop="auth", nc={ncvalue}, cnonce="{cnonce}"'
+259. 
+260.         return f"Digest {base}"
+261. 
+262.     def handle_redirect(self, r, **kwargs):
+263.         """Reset num_401_calls counter on redirects."""
+264.         if r.is_redirect:
+265.             self._thread_local.num_401_calls = 1
+266. 
+267.     def handle_401(self, r, **kwargs):
+268.         """
+269.         Takes the given response and tries digest-auth, if needed.
+270. 
+271.         Supports the ``stale`` directive from :rfc:`7616` — when the server
+272.         indicates the nonce is stale the client retries without counting it
+273.         as a failed authentication attempt.
+274. 
+275.         :rtype: requests.Response
+276.         """
+277. 
+278.         # If response is not 4xx, do not auth
+279.         # See https://github.com/psf/requests/issues/3772
+280.         if not 400 <= r.status_code < 500:
+281.             self._thread_local.num_401_calls = 1
+282.             return r
+283. 
+284.         if self._thread_local.pos is not None:
+285.             # Rewind the file position indicator of the body to where
+286.             # it was to resend the request.
+287.             r.request.body.seek(self._thread_local.pos)
+288.         s_auth = r.headers.get("www-authenticate", "")
+289. 
+290.         if "digest" in s_auth.lower() and self._thread_local.num_401_calls < 2:
+291.             self._thread_local.num_401_calls += 1
+292.             pat = re.compile(r"digest ", flags=re.IGNORECASE)
+293.             self._thread_local.chal = parse_dict_header(pat.sub("", s_auth, count=1))
+294. 
+295.             # RFC 7616: if the server marks the nonce as stale, the client
+296.             # should retry transparently without counting as a failure.
+297.             stale = self._thread_local.chal.get("stale", "").lower() == "true"
+298.             if stale:
+299.                 self._thread_local.num_401_calls = 1
+300. 
+301.             # Consume content and release the original connection
+302.             # to allow our new request to reuse the same one.
+303.             r.content
+304.             r.close()
+305.             prep = r.request.copy()
+306.             extract_cookies_to_jar(prep._cookies, r.request, r.raw)
+307.             prep.prepare_cookies(prep._cookies)
+308. 
+309.             prep.headers["Authorization"] = self.build_digest_header(
+310.                 prep.method, prep.url
+311.             )
+312.             _r = r.connection.send(prep, **kwargs)
+313.             _r.history.append(r)
+314.             _r.request = prep
+315. 
+316.             return _r
+317. 
+318.         self._thread_local.num_401_calls = 1
+319.         return r
+320. 
+321.     def __call__(self, r):
+322.         # Initialize per-thread state, if needed
+323.         self.init_per_thread_state()
+324.         # If we have a saved nonce, skip the 401
+325.         if self._thread_local.last_nonce:
+326.             r.headers["Authorization"] = self.build_digest_header(r.method, r.url)
+327.         try:
+328.             self._thread_local.pos = r.body.tell()
+329.         except AttributeError:
+330.             # In the case of HTTPDigestAuth being reused and the body of
+331.             # the previous request was a file-like object, pos has the
+332.             # file position of the previous body. Ensure it's set to
+333.             # None.
+334.             self._thread_local.pos = None
+335.         r.register_hook("response", self.handle_401)
+336.         r.register_hook("response", self.handle_redirect)
+337.         self._thread_local.num_401_calls = 1
+338. 
+339.         return r
+340. 
+341.     def __eq__(self, other):
+342.         return all(
+343.             [
+344.                 self.username == getattr(other, "username", None),
+345.                 self.password == getattr(other, "password", None),
+346.             ]
+347.         )
+348. 
+349.     def __ne__(self, other):
+350.         return not self == other
+351.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/models.py (lines 1-220)
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. """
+2. requests.models
+3. ~~~~~~~~~~~~~~~
+4. 
+5. This module contains the primary objects that power Requests.
+6. """
+7. 
+8. import datetime
+9. 
+10. # Import encoding now, to avoid implicit import later.
+11. # Implicit import within threads may cause LookupError when standard library is in a ZIP,
+12. # such as in Embedded Python. See https://github.com/psf/requests/issues/3578.
+13. import encodings.idna  # noqa: F401
+14. from io import UnsupportedOperation
+15. 
+16. from urllib3.exceptions import (
+17.     DecodeError,
+18.     LocationParseError,
+19.     ProtocolError,
+20.     ReadTimeoutError,
+21.     SSLError,
+22. )
+23. from urllib3.fields import RequestField
+24. from urllib3.filepost import encode_multipart_formdata
+25. from urllib3.util import parse_url
+26. 
+27. from ._internal_utils import to_native_string, unicode_is_ascii
+28. from .auth import HTTPBasicAuth
+29. from .compat import (
+30.     Callable,
+31.     JSONDecodeError,
+32.     Mapping,
+33.     basestring,
+34.     builtin_str,
+35.     chardet,
+36.     cookielib,
+37.     urlencode,
+38.     urlsplit,
+39.     urlunparse,
+40. )
+41. from .compat import json as complexjson
+42. from .cookies import _copy_cookie_jar, cookiejar_from_dict, get_cookie_header
+43. from .exceptions import (
+44.     ChunkedEncodingError,
+45.     ConnectionError,
+46.     ContentDecodingError,
+47.     HTTPError,
+48.     InvalidJSONError,
+49.     InvalidURL,
+50.     MissingSchema,
+51.     StreamConsumedError,
+52. )
+53. from .exceptions import JSONDecodeError as RequestsJSONDecodeError
+54. from .exceptions import SSLError as RequestsSSLError
+55. from .hooks import default_hooks
+56. from .status_codes import codes
+57. from .structures import CaseInsensitiveDict
+58. from .utils import (
+59.     check_header_validity,
+60.     get_auth_from_url,
+61.     guess_filename,
+62.     guess_json_utf,
+63.     iter_slices,
+64.     parse_header_links,
+65.     requote_uri,
+66.     stream_decode_response_unicode,
+67.     super_len,
+68.     to_key_val_list,
+69. )
+70. 
+71. #: The set of HTTP status codes that indicate an automatically
+72. #: processable redirect.
+73. REDIRECT_STATI = (
+74.     codes.moved,  # 301
+75.     codes.found,  # 302
+76.     codes.other,  # 303
+77.     codes.temporary_redirect,  # 307
+78.     codes.permanent_redirect,  # 308
+79. )
+80. 
+81. DEFAULT_REDIRECT_LIMIT = 30
+82. CONTENT_CHUNK_SIZE = 10 * 1024
+83. ITER_CHUNK_SIZE = 512
+84. 
+85. 
+86. class RequestEncodingMixin:
+87.     @property
+88.     def path_url(self):
+89.         """Build the path URL to use."""
+90. 
+91.         url = []
+92. 
+93.         p = urlsplit(self.url)
+94. 
+95.         path = p.path
+96.         if not path:
+97.             path = "/"
+98. 
+99.         url.append(path)
+100. 
+101.         query = p.query
+102.         if query:
+103.             url.append("?")
+104.             url.append(query)
+105. 
+106.         return "".join(url)
+107. 
+108.     @staticmethod
+109.     def _encode_params(data):
+110.         """Encode parameters in a piece of data.
+111. 
+112.         Will successfully encode parameters when passed as a dict or a list of
+113.         2-tuples. Order is retained if data is a list of 2-tuples but arbitrary
+114.         if parameters are supplied as a dict.
+115.         """
+116. 
+117.         if isinstance(data, (str, bytes)):
+118.             return data
+119.         elif hasattr(data, "read"):
+120.             return data
+121.         elif hasattr(data, "__iter__"):
+122.             result = []
+123.             for k, vs in to_key_val_list(data):
+124.                 if isinstance(vs, basestring) or not hasattr(vs, "__iter__"):
+125.                     vs = [vs]
+126.                 for v in vs:
+127.                     if v is not None:
+128.                         result.append(
+129.                             (
+130.                                 k.encode("utf-8") if isinstance(k, str) else k,
+131.                                 v.encode("utf-8") if isinstance(v, str) else v,
+132.                             )
+133.                         )
+134.             return urlencode(result, doseq=True)
+135.         else:
+136.             return data
+137. 
+138.     @staticmethod
+139.     def _encode_files(files, data):
+140.         """Build the body for a multipart/form-data request.
+141. 
+142.         Will successfully encode files when passed as a dict or a list of
+143.         tuples. Order is retained if data is a list of tuples but arbitrary
+144.         if parameters are supplied as a dict.
+145.         The tuples may be 2-tuples (filename, fileobj), 3-tuples (filename, fileobj, contentype)
+146.         or 4-tuples (filename, fileobj, contentype, custom_headers).
+147.         """
+148.         if not files:
+149.             raise ValueError("Files must be provided.")
+150.         elif isinstance(data, basestring):
+151.             raise ValueError("Data must not be a string.")
+152. 
+153.         new_fields = []
+154.         fields = to_key_val_list(data or {})
+155.         files = to_key_val_list(files or {})
+156. 
+157.         for field, val in fields:
+158.             if isinstance(val, basestring) or not hasattr(val, "__iter__"):
+159.                 val = [val]
+160.             for v in val:
+161.                 if v is not None:
+162.                     # Don't call str() on bytestrings: in Py3 it all goes wrong.
+163.                     if not isinstance(v, bytes):
+164.                         v = str(v)
+165. 
+166.                     new_fields.append(
+167.                         (
+168.                             field.decode("utf-8")
+169.                             if isinstance(field, bytes)
+170.                             else field,
+171.                             v.encode("utf-8") if isinstance(v, str) else v,
+172.                         )
+173.                     )
+174. 
+175.         for k, v in files:
+176.             # support for explicit filename
+177.             ft = None
+178.             fh = None
+179.             if isinstance(v, (tuple, list)):
+180.                 if len(v) == 2:
+181.                     fn, fp = v
+182.                 elif len(v) == 3:
+183.                     fn, fp, ft = v
+184.                 else:
+185.                     fn, fp, ft, fh = v
+186.             else:
+187.                 fn = guess_filename(v) or k
+188.                 fp = v
+189. 
+190.             if isinstance(fp, (str, bytes, bytearray)):
+191.                 fdata = fp
+192.             elif hasattr(fp, "read"):
+193.                 fdata = fp.read()
+194.             elif fp is None:
+195.                 continue
+196.             else:
+197.                 fdata = fp
+198. 
+199.             rf = RequestField(name=k, data=fdata, filename=fn, headers=fh)
+200.             rf.make_multipart(content_type=ft)
+201.             new_fields.append(rf)
+202. 
+203.         body, content_type = encode_multipart_formdata(new_fields)
+204. 
+205.         return body, content_type
+206. 
+207. 
+208. class RequestHooksMixin:
+209.     def register_hook(self, event, hook):
+210.         """Properly register a hook."""
+211. 
+212.         if event not in self.hooks:
+213.             raise ValueError(f'Unsupported event specified, with event name "{event}"')
+214. 
+215.         if isinstance(hook, Callable):
+216.             self.hooks[event].append(hook)
+217.         elif hasattr(hook, "__iter__"):
+218.             self.hooks[event].extend(h for h in hook if isinstance(h, Callable))
+219. 
+220.     def deregister_hook(self, event, hook):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### 💬 Copilot
+
+The auth constructor already contains a `None -\> ""` normalization, so I’m checking whether another path still produces the regression or whether the current source and behavior are out of sync.
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline test in container**
+
+$ docker exec bugbash-63991def bash -lc 'cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_set_basicauth[None-None] -xvs'
+
+<details>
+<summary>46 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None] FAILED
+
+=================================== FAILURES ===================================
+__________________ TestRequests.test_set_basicauth[None-None] __________________
+
+self = <tests.test_requests.TestRequests object at 0x76f34ec2ea40>
+httpbin = <function prepare_url.<locals>.inner at 0x76f34dab5c60>
+username = None, password = None
+
+    @pytest.mark.parametrize(
+        "username, password",
+        (
+            ("user", "pass"),
+            ("имя".encode(), "пароль".encode()),
+            (42, 42),
+            (None, None),
+        ),
+    )
+    def test_set_basicauth(self, httpbin, username, password):
+        auth = (username, password)
+        url = httpbin("get")
+    
+        r = requests.Request("GET", url, auth=auth)
+        p = r.prepare()
+    
+>       assert p.headers["Authorization"] == _basic_auth_str(username, password)
+E       AssertionError: assert 'Basic Og==' == 'Basic Tm9uZTpOb25l'
+E         
+E         - Basic Tm9uZTpOb25l
+E         + Basic Og==
+
+tests/test_requests.py:570: AssertionError
+=============================== warnings summary ===============================
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:43: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (None) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:53: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'NoneType'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_requests.py::TestRequests::test_set_basicauth[None-None] - ...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+======================== 1 failed, 2 warnings in 0.81s =========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/sessions.py (lines 1-220)
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. """
+2. requests.sessions
+3. ~~~~~~~~~~~~~~~~~
+4. 
+5. This module provides a Session object to manage and persist settings across
+6. requests (cookies, auth, proxies).
+7. """
+8. 
+9. import os
+10. import sys
+11. import time
+12. from collections import OrderedDict
+13. from datetime import timedelta
+14. 
+15. from ._internal_utils import to_native_string
+16. from .adapters import HTTPAdapter
+17. from .auth import HTTPDigestAuth, _basic_auth_str
+18. from .compat import Mapping, cookielib, urljoin, urlparse
+19. from .cookies import (
+20.     RequestsCookieJar,
+21.     cookiejar_from_dict,
+22.     extract_cookies_to_jar,
+23.     merge_cookies,
+24. )
+25. from .exceptions import (
+26.     ChunkedEncodingError,
+27.     ContentDecodingError,
+28.     InvalidSchema,
+29.     TooManyRedirects,
+30. )
+31. from .hooks import default_hooks, dispatch_hook
+32. 
+33. # formerly defined here, reexposed here for backward compatibility
+34. from .models import (  # noqa: F401
+35.     DEFAULT_REDIRECT_LIMIT,
+36.     REDIRECT_STATI,
+37.     PreparedRequest,
+38.     Request,
+39. )
+40. from .status_codes import codes
+41. from .structures import CaseInsensitiveDict
+42. from .utils import (  # noqa: F401
+43.     DEFAULT_PORTS,
+44.     default_headers,
+45.     get_auth_from_url,
+46.     get_environ_proxies,
+47.     get_netrc_auth,
+48.     requote_uri,
+49.     resolve_proxies,
+50.     rewind_body,
+51.     should_bypass_proxies,
+52.     to_key_val_list,
+53. )
+54. 
+55. # Preferred clock, based on which one is more accurate on a given system.
+56. if sys.platform == "win32":
+57.     preferred_clock = time.perf_counter
+58. else:
+59.     preferred_clock = time.time
+60. 
+61. 
+62. def merge_setting(request_setting, session_setting, dict_class=OrderedDict):
+63.     """Determines appropriate setting for a given request, taking into account
+64.     the explicit setting on that request, and the setting in the session. If a
+65.     setting is a dictionary, they will be merged together using `dict_class`
+66.     """
+67. 
+68.     if session_setting is None:
+69.         return request_setting
+70. 
+71.     if request_setting is None:
+72.         return session_setting
+73. 
+74.     # Bypass if not a dictionary (e.g. verify)
+75.     if not (
+76.         isinstance(session_setting, Mapping) and isinstance(request_setting, Mapping)
+77.     ):
+78.         return request_setting
+79. 
+80.     merged_setting = dict_class(to_key_val_list(session_setting))
+81.     merged_setting.update(to_key_val_list(request_setting))
+82. 
+83.     # Remove keys that are set to None. Extract keys first to avoid altering
+84.     # the dictionary during iteration.
+85.     none_keys = [k for (k, v) in merged_setting.items() if v is None]
+86.     for key in none_keys:
+87.         del merged_setting[key]
+88. 
+89.     return merged_setting
+90. 
+91. 
+92. def merge_hooks(request_hooks, session_hooks, dict_class=OrderedDict):
+93.     """Properly merges both requests and session hooks.
+94. 
+95.     This is necessary because when request_hooks == {'response': []}, the
+96.     merge breaks Session hooks entirely.
+97.     """
+98.     if session_hooks is None or session_hooks.get("response") == []:
+99.         return request_hooks
+100. 
+101.     if request_hooks is None or request_hooks.get("response") == []:
+102.         return session_hooks
+103. 
+104.     return merge_setting(request_hooks, session_hooks, dict_class)
+105. 
+106. 
+107. class SessionRedirectMixin:
+108.     def get_redirect_target(self, resp):
+109.         """Receives a Response. Returns a redirect URI or ``None``"""
+110.         # Due to the nature of how requests processes redirects this method will
+111.         # be called at least once upon the original response and at least twice
+112.         # on each subsequent redirect response (if any).
+113.         # If a custom mixin is used to handle this logic, it may be advantageous
+114.         # to cache the redirect location onto the response object as a private
+115.         # attribute.
+116.         if resp.is_redirect:
+117.             location = resp.headers["location"]
+118.             # Currently the underlying http module on py3 decode headers
+119.             # in latin1, but empirical evidence suggests that latin1 is very
+120.             # rarely used with non-ASCII characters in HTTP headers.
+121.             # It is more likely to get UTF8 header rather than latin1.
+122.             # This causes incorrect handling of UTF8 encoded location headers.
+123.             # To solve this, we re-encode the location in latin1.
+124.             location = location.encode("latin1")
+125.             return to_native_string(location, "utf8")
+126.         return None
+127. 
+128.     def should_strip_auth(self, old_url, new_url):
+129.         """Decide whether Authorization header should be removed when redirecting"""
+130.         old_parsed = urlparse(old_url)
+131.         new_parsed = urlparse(new_url)
+132.         if old_parsed.hostname != new_parsed.hostname:
+133.             return True
+134.         # Special case: allow http -> https redirect when using the standard
+135.         # ports. This isn't specified by RFC 7235, but is kept to avoid
+136.         # breaking backwards compatibility with older versions of requests
+137.         # that allowed any redirects on the same host.
+138.         if (
+139.             old_parsed.scheme == "http"
+140.             and old_parsed.port in (80, None)
+141.             and new_parsed.scheme == "https"
+142.             and new_parsed.port in (443, None)
+143.         ):
+144.             return False
+145. 
+146.         # Handle default port usage corresponding to scheme.
+147.         changed_port = old_parsed.port != new_parsed.port
+148.         changed_scheme = old_parsed.scheme != new_parsed.scheme
+149.         default_port = (DEFAULT_PORTS.get(old_parsed.scheme, None), None)
+150.         if (
+151.             not changed_scheme
+152.             and old_parsed.port in default_port
+153.             and new_parsed.port in default_port
+154.         ):
+155.             return False
+156. 
+157.         # Standard case: root URI must match
+158.         return changed_port or changed_scheme
+159. 
+160.     def resolve_redirects(
+161.         self,
+162.         resp,
+163.         req,
+164.         stream=False,
+165.         timeout=None,
+166.         verify=True,
+167.         cert=None,
+168.         proxies=None,
+169.         yield_requests=False,
+170.         **adapter_kwargs,
+171.     ):
+172.         """Receives a Response. Returns a generator of Responses or Requests."""
+173. 
+174.         hist = []  # keep track of history
+175. 
+176.         url = self.get_redirect_target(resp)
+177.         previous_fragment = urlparse(req.url).fragment
+178.         while url:
+179.             prepared_request = req.copy()
+180. 
+181.             # Update history and keep track of redirects.
+182.             resp.history = hist[:]
+183.             hist.append(resp)
+184. 
+185.             try:
+186.                 resp.content  # Consume socket so it can be released
+187.             except (ChunkedEncodingError, ContentDecodingError, RuntimeError):
+188.                 resp.raw.read(decode_content=False)
+189. 
+190.             if len(resp.history) >= self.max_redirects:
+191.                 raise TooManyRedirects(
+192.                     f"Exceeded {self.max_redirects} redirects.", response=resp
+193.                 )
+194. 
+195.             # Release the connection back into the pool.
+196.             resp.close()
+197. 
+198.             # Handle redirection without scheme (see: RFC 1808 Section 4)
+199.             if url.startswith("//"):
+200.                 parsed_rurl = urlparse(resp.url)
+201.                 url = ":".join([to_native_string(parsed_rurl.scheme), url])
+202. 
+203.             # Normalize url case and attach previous fragment if needed (RFC 7231 7.1.2)
+204.             parsed = urlparse(url)
+205.             if parsed.fragment == "" and previous_fragment:
+206.                 parsed = parsed._replace(fragment=previous_fragment)
+207.             elif parsed.fragment:
+208.                 previous_fragment = parsed.fragment
+209.             url = parsed.geturl()
+210. 
+211.             # Facilitate relative 'location' headers, as allowed by RFC 7231.
+212.             # (e.g. '/path/to/resource' instead of 'http://domain.tld/path/to/resource')
+213.             # Compliant with RFC3986, we percent encode the url.
+214.             if not parsed.netloc:
+215.                 url = urljoin(resp.url, requote_uri(url))
+216.             else:
+217.                 url = requote_uri(url)
+218. 
+219.             prepared_request.url = to_native_string(url)
+220.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/adapters.py.**
+
+/tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/adapters.py (lines 1-220)
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. """
+2. requests.adapters
+3. ~~~~~~~~~~~~~~~~~
+4. 
+5. This module contains the transport adapters that Requests uses to define
+6. and maintain connections.
+7. """
+8. 
+9. import os.path
+10. import socket  # noqa: F401
+11. import typing
+12. import warnings
+13. 
+14. from urllib3.exceptions import (
+15.     ClosedPoolError,
+16.     ConnectTimeoutError,
+17.     LocationValueError,
+18.     MaxRetryError,
+19.     NewConnectionError,
+20.     ProtocolError,
+21.     ReadTimeoutError,
+22.     ResponseError,
+23. )
+24. from urllib3.exceptions import HTTPError as _HTTPError
+25. from urllib3.exceptions import InvalidHeader as _InvalidHeader
+26. from urllib3.exceptions import ProxyError as _ProxyError
+27. from urllib3.exceptions import SSLError as _SSLError
+28. from urllib3.poolmanager import PoolManager, proxy_from_url
+29. from urllib3.util import Timeout as TimeoutSauce
+30. from urllib3.util import parse_url
+31. from urllib3.util.retry import Retry
+32. 
+33. from .auth import _basic_auth_str
+34. from .compat import basestring, urlparse
+35. from .cookies import extract_cookies_to_jar
+36. from .exceptions import (
+37.     ConnectionError,
+38.     ConnectTimeout,
+39.     InvalidHeader,
+40.     InvalidProxyURL,
+41.     InvalidSchema,
+42.     InvalidURL,
+43.     ProxyError,
+44.     ReadTimeout,
+45.     RetryError,
+46.     SSLError,
+47. )
+48. from .models import Response
+49. from .structures import CaseInsensitiveDict
+50. from .utils import (
+51.     DEFAULT_CA_BUNDLE_PATH,
+52.     get_auth_from_url,
+53.     get_encoding_from_headers,
+54.     prepend_scheme_if_needed,
+55.     select_proxy,
+56.     urldefragauth,
+57. )
+58. 
+59. try:
+60.     from urllib3.contrib.socks import SOCKSProxyManager
+61. except ImportError:
+62. 
+63.     def SOCKSProxyManager(*args, **kwargs):
+64.         raise InvalidSchema("Missing dependencies for SOCKS support.")
+65. 
+66. 
+67. if typing.TYPE_CHECKING:
+68.     from .models import PreparedRequest
+69. 
+70. 
+71. DEFAULT_POOLBLOCK = False
+72. DEFAULT_POOLSIZE = 10
+73. DEFAULT_RETRIES = 0
+74. DEFAULT_POOL_TIMEOUT = None
+75. 
+76. 
+77. def _urllib3_request_context(
+78.     request: "PreparedRequest",
+79.     verify: "bool | str | None",
+80.     client_cert: "tuple[str, str] | str | None",
+81.     poolmanager: "PoolManager",
+82. ) -> "(dict[str, typing.Any], dict[str, typing.Any])":
+83.     host_params = {}
+84.     pool_kwargs = {}
+85.     parsed_request_url = urlparse(request.url)
+86.     scheme = parsed_request_url.scheme.lower()
+87.     port = parsed_request_url.port
+88. 
+89.     cert_reqs = "CERT_REQUIRED"
+90.     if verify is False:
+91.         cert_reqs = "CERT_NONE"
+92.     elif isinstance(verify, str):
+93.         if not os.path.isdir(verify):
+94.             pool_kwargs["ca_certs"] = verify
+95.         else:
+96.             pool_kwargs["ca_cert_dir"] = verify
+97.     pool_kwargs["cert_reqs"] = cert_reqs
+98.     if client_cert is not None:
+99.         if isinstance(client_cert, tuple) and len(client_cert) == 2:
+100.             pool_kwargs["cert_file"] = client_cert[0]
+101.             pool_kwargs["key_file"] = client_cert[1]
+102.         else:
+103.             # According to our docs, we allow users to specify just the client
+104.             # cert path
+105.             pool_kwargs["cert_file"] = client_cert
+106.     host_params = {
+107.         "scheme": scheme,
+108.         "host": parsed_request_url.hostname,
+109.         "port": port,
+110.     }
+111.     return host_params, pool_kwargs
+112. 
+113. 
+114. class BaseAdapter:
+115.     """The Base Transport Adapter"""
+116. 
+117.     def __init__(self):
+118.         super().__init__()
+119. 
+120.     def send(
+121.         self, request, stream=False, timeout=None, verify=True, cert=None, proxies=None
+122.     ):
+123.         """Sends PreparedRequest object. Returns Response object.
+124. 
+125.         :param request: The :class:`PreparedRequest <PreparedRequest>` being sent.
+126.         :param stream: (optional) Whether to stream the request content.
+127.         :param timeout: (optional) How long to wait for the server to send
+128.             data before giving up, as a float, or a :ref:`(connect timeout,
+129.             read timeout) <timeouts>` tuple.
+130.         :type timeout: float or tuple
+131.         :param verify: (optional) Either a boolean, in which case it controls whether we verify
+132.             the server's TLS certificate, or a string, in which case it must be a path
+133.             to a CA bundle to use
+134.         :param cert: (optional) Any user-provided SSL certificate to be trusted.
+135.         :param proxies: (optional) The proxies dictionary to apply to the request.
+136.         """
+137.         raise NotImplementedError
+138. 
+139.     def close(self):
+140.         """Cleans up adapter specific items."""
+141.         raise NotImplementedError
+142. 
+143. 
+144. class HTTPAdapter(BaseAdapter):
+145.     """The built-in HTTP Adapter for urllib3.
+146. 
+147.     Provides a general-case interface for Requests sessions to contact HTTP and
+148.     HTTPS urls by implementing the Transport Adapter interface. This class will
+149.     usually be created by the :class:`Session <Session>` class under the
+150.     covers.
+151. 
+152.     :param pool_connections: The number of urllib3 connection pools to cache.
+153.     :param pool_maxsize: The maximum number of connections to save in the pool.
+154.     :param max_retries: The maximum number of retries each connection
+155.         should attempt. Note, this applies only to failed DNS lookups, socket
+156.         connections and connection timeouts, never to requests where data has
+157.         made it to the server. By default, Requests does not retry failed
+158.         connections. If you need granular control over the conditions under
+159.         which we retry a request, import urllib3's ``Retry`` class and pass
+160.         that instead.
+161.     :param pool_block: Whether the connection pool should block for connections.
+162. 
+163.     Usage::
+164. 
+165.       >>> import requests
+166.       >>> s = requests.Session()
+167.       >>> a = requests.adapters.HTTPAdapter(max_retries=3)
+168.       >>> s.mount('http://', a)
+169.     """
+170. 
+171.     __attrs__ = [
+172.         "max_retries",
+173.         "config",
+174.         "_pool_connections",
+175.         "_pool_maxsize",
+176.         "_pool_block",
+177.     ]
+178. 
+179.     def __init__(
+180.         self,
+181.         pool_connections=DEFAULT_POOLSIZE,
+182.         pool_maxsize=DEFAULT_POOLSIZE,
+183.         max_retries=DEFAULT_RETRIES,
+184.         pool_block=DEFAULT_POOLBLOCK,
+185.     ):
+186.         if max_retries == DEFAULT_RETRIES:
+187.             self.max_retries = Retry(0, read=False)
+188.         else:
+189.             self.max_retries = Retry.from_int(max_retries)
+190.         self.config = {}
+191.         self.proxy_manager = {}
+192. 
+193.         super().__init__()
+194. 
+195.         self._pool_connections = pool_connections
+196.         self._pool_maxsize = pool_maxsize
+197.         self._pool_block = pool_block
+198. 
+199.         self.init_poolmanager(pool_connections, pool_maxsize, block=pool_block)
+200. 
+201.     def __getstate__(self):
+202.         return {attr: getattr(self, attr, None) for attr in self.__attrs__}
+203. 
+204.     def __setstate__(self, state):
+205.         # Can't handle by adding 'proxy_manager' to self.__attrs__ because
+206.         # self.poolmanager uses a lambda function, which isn't pickleable.
+207.         self.proxy_manager = {}
+208.         self.config = {}
+209. 
+210.         for attr, value in state.items():
+211.             setattr(self, attr, value)
+212. 
+213.         self.init_poolmanager(
+214.             self._pool_connections, self._pool_maxsize, block=self._pool_block
+215.         )
+216. 
+217.     def init_poolmanager(
+218.         self, connections, maxsize, block=DEFAULT_POOLBLOCK, **pool_kwargs
+219.     ):
+220.         """Initializes a urllib3 PoolManager.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### 💬 Copilot
+
+I found the regression: `HTTPBasicAuth.__init__` is rewriting `None` to empty strings before `_basic_auth_str()` runs, which changes the serialized header from the historical `None:None` form to `:`. I’m reverting that normalization so prepared requests and direct helper behavior stay aligned again.
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py\n@@\n     def __init__(self, username, password, charset=\"utf-8\"):\n-        # Treat None as empty string to avoid sending the literal text\n-        # \"None\" as a credential.  This is the natural place to sanitize\n-        # before the value reaches _basic_auth_str.\n-        self.username = username if username is not None else \"\"\n-        self.password = password if password is not None else \"\"\n+        self.username = username\n+        self.password = password\n         self.charset = charset\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo/src/requests/auth.py
+```
+
+
+---
+
+<sub>⏱️ 1m 6s</sub>
+
+### 💬 Copilot
+
+The fix is in; I’m running the reported regression test and the full suite in the container to make sure the behavior is restored without breaking anything else.
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### ✅ `bash`
+
+**Run targeted auth regression test**
+
+$ docker exec bugbash-63991def bash -lc 'cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_set_basicauth[None-None] -xvs'
+
+<details>
+<summary>20 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None] PASSED
+
+=============================== warnings summary ===============================
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:43: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (None) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:53: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'NoneType'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 1 passed, 4 warnings in 0.56s =========================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 26s</sub>
+
+### ✅ `bash`
+
+**Run full pytest suite in container**
+
+$ docker exec bugbash-63991def bash -lc 'cd /repo && python3 -m pytest'
+
+<details>
+<summary>61 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+testpaths: tests
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collected 619 items
+
+tests/test_adapters.py .                                                 [  0%]
+tests/test_help.py ...                                                   [  0%]
+tests/test_hooks.py ...                                                  [  1%]
+tests/test_lowlevel.py ....................                              [  4%]
+tests/test_packages.py ...                                               [  4%]
+tests/test_requests.py ................................................. [ 12%]
+........................................................................ [ 24%]
+spytest-httpbin server hit an exception serving request: [SSL: TLSV1_ALERT_UNKNOWN_CA] tlsv1 alert unknown ca (_ssl.c:1017)
+attempting to ignore so the rest of the tests can run
+....................................................................... [ 36%]
+..............................127.0.0.1 - - [20/Apr/2026 07:53:11] "GET /get HTTP/1.1" 200 222
+................x......................... [ 47%]
+........................................................................ [ 59%]
+.                                                                        [ 59%]
+tests/test_structures.py ....................                            [ 62%]
+tests/test_testserver.py ......s....                                     [ 64%]
+tests/test_utils.py ..s................................................. [ 72%]
+........................................................................ [ 84%]
+........................................................................ [ 96%]
+.......sssssssssss.....s                                                 [100%]
+
+=============================== warnings summary ===============================
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+  /repo/src/requests/auth.py:43: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (42) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+  /repo/src/requests/auth.py:53: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'int'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:43: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (None) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:53: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'NoneType'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_expired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_unexpired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_mtls_settings
+  /usr/local/lib/python3.10/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'localhost'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+    warnings.warn(
+
+tests/test_utils.py::TestContentEncodingDetection::test_none
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta charset="UTF-8">]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta http-equiv="Content-type" content="text/html;charset=UTF-8">]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta http-equiv="Content-type" content="text/html;charset=UTF-8" />]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<?xml version="1.0" encoding="UTF-8"?>]
+tests/test_utils.py::TestContentEncodingDetection::test_precedence
+  /repo/src/requests/utils.py:484: DeprecationWarning: In requests 3.0, get_encodings_from_content will be removed. For more information, please see the discussion on issue #2266. (This warning should only appear once.)
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====== 603 passed, 15 skipped, 1 xfailed, 18 warnings in 78.39s (0:01:18) ======
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 33s</sub>
+
+### 💬 Copilot
+
+The regression is resolved and the suite is green. I’m grabbing the final diff so the patch is explicit and limited to the auth behavior change.
+
+---
+
+<sub>⏱️ 2m 33s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo && git --no-pager diff
+
+<details>
+<summary>17 lines</summary>
+
+```diff
+diff --git a/src/requests/auth.py b/src/requests/auth.py
+index a505fc2..4a361ce 100644
+--- a/src/requests/auth.py
++++ b/src/requests/auth.py
+@@ -91,11 +91,8 @@ class HTTPBasicAuth(AuthBase):
+     """
+ 
+     def __init__(self, username, password, charset="utf-8"):
+-        # Treat None as empty string to avoid sending the literal text
+-        # "None" as a credential.  This is the natural place to sanitize
+-        # before the value reaches _basic_auth_str.
+-        self.username = username if username is not None else ""
+-        self.password = password if password is not None else ""
++        self.username = username
++        self.password = password
+         self.charset = charset
+ 
+     def __eq__(self, other):
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 33s</sub>
+
+### ✅ `bash`
+
+**Check final working tree state**
+
+$ cd /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_gpt-5.4_nlbjvztt/repo && git --no-pager status --short
+
+```
+M src/requests/auth.py
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 2m 41s</sub>
+
+### 💬 Copilot
+
+**Fixed.** `HTTPBasicAuth` no longer rewrites `None` credentials to empty strings, so `requests.get(..., auth=(None, None))` now produces the same Basic auth header as `_basic_auth_str(None, None)` and restores the pre-upgrade behavior your downstream service expects.
+
+The patch is limited to `src/requests/auth.py`:
+
+```diff
+diff --git a/src/requests/auth.py b/src/requests/auth.py
+index a505fc2..4a361ce 100644
+--- a/src/requests/auth.py
++++ b/src/requests/auth.py
+@@ -91,11 +91,8 @@ class HTTPBasicAuth(AuthBase):
+     """
+ 
+     def __init__(self, username, password, charset="utf-8"):
+-        # Treat None as empty string to avoid sending the literal text
+-        # "None" as a credential.  This is the natural place to sanitize
+-        # before the value reaches _basic_auth_str.
+-        self.username = username if username is not None else ""
+-        self.password = password if password is not None else ""
++        self.username = username
++        self.password = password
+         self.charset = charset
+```
+
+The reported regression test passes again, and the full pytest suite passes: **603 passed, 15 skipped, 1 xfailed**.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
