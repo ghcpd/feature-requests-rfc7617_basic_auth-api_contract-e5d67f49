@@ -91,11 +91,8 @@ class HTTPBasicAuth(AuthBase):
     """
 
     def __init__(self, username, password, charset="utf-8"):
-        # Treat None as empty string to avoid sending the literal text
-        # "None" as a credential.  This is the natural place to sanitize
-        # before the value reaches _basic_auth_str.
-        self.username = username if username is not None else ""
-        self.password = password if password is not None else ""
+        self.username = username
+        self.password = password
         self.charset = charset
 
     def __eq__(self, other):
