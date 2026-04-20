@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: psf/requests
+- Local repo: /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo  (read & edit files here)
+- Docker container: bugbash-a1eb9d77  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Authentication broken after upgrading — requests sending wrong credentials
+
+I just upgraded to the latest version and my API integration started failing with 401 Unauthorized errors.
+
+I have a service that uses basic auth, and part of my config pipeline passes credentials through that may sometimes be unset (i.e., not yet populated from our secrets manager). Previously this worked fine — the library would construct the auth header with whatever values were given, and our middleware handled the rest. Now after upgrading, the Authorization header that gets generated when I call `requests.get(url, auth=(user, pw))` seems to be different from what it used to be in certain cases.
+
+Specifically, when credentials haven't been populated yet and are still at their default value, the base64-encoded value in the Authorization header looks completely different from before. Our downstream service validates the exact header value, and it's now rejecting requests that used to work.
+
+I noticed the change because our monitoring flagged a spike in 401 responses right after we deployed the dependency update. Rolling back to the previous version of requests fixed it immediately.
+
+I'm not sure what changed — maybe something with how the library encodes or prepares the authentication values before base64-encoding them? Could it be a Python version thing? We're on Python 3.10 on Ubuntu 22.04.
+
+This is blocking our deployment pipeline. Is this an intentional breaking change? I didn't see anything in the changelog about auth behavior changing.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-a1eb9d77 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-a1eb9d77 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_set_basicauth[None-None] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-a1eb9d77 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_set_basicauth[None-None] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-rfc7617_basic_auth-api_contract-e5d67f49_claude-opus-4.6_zx5w141h/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
